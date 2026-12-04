@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginBloc.dart';
@@ -6,7 +7,6 @@ import 'package:indriver_clone_flutter/src/presentation/pages/authentication/log
 import 'package:indriver_clone_flutter/src/presentation/utils/BlocFormItem.dart';
 import 'package:indriver_clone_flutter/src/presentation/widgets/DefaultButton.dart';
 import 'package:indriver_clone_flutter/src/presentation/widgets/DefaultTextField.dart';
-
 
 class LoginContent extends StatelessWidget {
 
@@ -24,14 +24,14 @@ class LoginContent extends StatelessWidget {
             height: MediaQuery.of(context).size.height,
             width: MediaQuery.of(context).size.width,
             decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Color.fromARGB(255, 12, 38, 145),
-                Color.fromARGB(255, 34, 156, 249),
-              ],
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-            ),
+              gradient: LinearGradient(
+                colors: [
+                  Color.fromARGB(255, 12, 38, 145),
+                  Color.fromARGB(255, 34, 156, 249),
+                ],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
             ),
             padding: EdgeInsets.only(left: 12),
             child: Column(
@@ -74,38 +74,51 @@ class LoginContent extends StatelessWidget {
                     _imageCar(),
                     _textLogin(),
                     DefaultTextField(
-                      onChanged: (text){
-                        context.read<LoginBloc>().add(EmailChanged(email: BlocFormItem(value: text)));
+                      onChanged: (text) {
+                        context.read<LoginBloc>().add(
+                          EmailChanged(
+                            email: BlocFormItem(value: text),
+                          ),
+                        );
                       },
-                      validator: (value){
+                      validator: (value) {
                         return state.email.error;
                       },
                       text: 'Email',
                       icon: Icons.email_outlined,
                     ),
                     DefaultTextField(
-                      onChanged: (text){
-                        context.read<LoginBloc>().add(PasswordChanged(password: BlocFormItem(value:text)));
+                      onChanged: (text) {
+                        context.read<LoginBloc>().add(
+                          PasswordChanged(
+                            password: BlocFormItem(value: text),
+                          ),
+                        );
                       },
-                      validator: (value){
+                      validator: (value) {
                         return state.password.error;
                       },
                       text: 'Password',
                       icon: Icons.lock_outline,
-                      margin: EdgeInsets.only(top: 20, left: 20, right: 20),
+                      margin: EdgeInsets.only(
+                        top: 20,
+                        left: 20,
+                        right: 20,
+                      ),
                     ),
                     // Spacer(),
-                    SizedBox(height: MediaQuery.of(context).size.height * 0.2),
+                    SizedBox(
+                      height: MediaQuery.of(context).size.height * 0.2,
+                    ),
                     DefaultButton(
                       text: 'Log in',
-                      onPressed: (){
-                        if(state.formKey!.currentState!.validate()){
-                        context.read<LoginBloc>().add(FormSubmit());
-                        } 
-                        else{
+                      onPressed: () {
+                        if (state.formKey!.currentState!.validate()) {
+                          context.read<LoginBloc>().add(FormSubmit());
+                        } else {
                           print('The form is not valid');
                         }
-                      }
+                      },
                     ),
                     _separatorOr(),
                     SizedBox(height: 10),
@@ -126,20 +139,20 @@ class LoginContent extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          '¿No tienes cuenta?',
+          "Don't have an account?",
           style: TextStyle(
             color: Colors.grey[100],
             fontSize: 17,
           ),
         ),
         SizedBox(width: 7),
-          GestureDetector(
-            onTap: () {
-              // Navegar a la página de registro
-              Navigator.pushNamed(context, 'register');
-            },
+        GestureDetector(
+          onTap: () {
+            // Navigate to the registration page
+            Navigator.pushNamed(context, 'register');
+          },
           child: Text(
-            'Regístrate',
+            'Sign up',
             style: TextStyle(
               color: Colors.white,
               fontSize: 17,
@@ -150,36 +163,36 @@ class LoginContent extends StatelessWidget {
     );
   }
 
-  Widget _separatorOr(){
-    return Row( 
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 25,
-            height: 1,
+  Widget _separatorOr() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 25,
+          height: 1,
+          color: Colors.white,
+          margin: EdgeInsets.only(right: 5),
+        ),
+        Text(
+          'OR',
+          style: TextStyle(
             color: Colors.white,
-            margin: EdgeInsets.only(right: 5),
+            fontSize: 17,
           ),
-          Text(
-            'O',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 17,
-            ),
-          ),
-          Container(
-            width: 25,
-            height: 1,
-            color: Colors.white,
-            margin: EdgeInsets.only(left: 5),
-          ), 
+        ),
+        Container(
+          width: 25,
+          height: 1,
+          color: Colors.white,
+          margin: EdgeInsets.only(left: 5),
+        ),
       ],
     );
   }
 
-  Widget _textLogin(){
+  Widget _textLogin() {
     return Text(
-      'Inicia Sesión',
+      'Log in',
       style: TextStyle(
         fontSize: 24,
         color: Colors.white,
@@ -188,7 +201,7 @@ class LoginContent extends StatelessWidget {
     );
   }
 
-  Widget _imageCar(){
+  Widget _imageCar() {
     return Container(
       alignment: Alignment.centerRight,
       child: Image.asset(
@@ -199,7 +212,7 @@ class LoginContent extends StatelessWidget {
     );
   }
 
-  Widget _textWelcome(String text){
+  Widget _textWelcome(String text) {
     return Text(
       text,
       style: TextStyle(
@@ -210,15 +223,15 @@ class LoginContent extends StatelessWidget {
     );
   }
 
-  Widget _textRegisterRotated(BuildContext context){
+  Widget _textRegisterRotated(BuildContext context) {
     return GestureDetector(
       onTap: () {
         Navigator.pushNamed(context, 'register');
       },
       child: RotatedBox(
-        quarterTurns: 1, // Rotación del texto
+        quarterTurns: 1, // Text rotation
         child: Text(
-          'Registro',
+          'Register',
           style: TextStyle(
             fontSize: 24,
             color: Colors.white,
@@ -227,10 +240,11 @@ class LoginContent extends StatelessWidget {
       ),
     );
   }
-  // _ porque es privado
-  Widget _textLoginRotated(){
+
+  // The underscore indicates a private method
+  Widget _textLoginRotated() {
     return RotatedBox(
-      quarterTurns: 1, // Rotación del texto
+      quarterTurns: 1, // Text rotation
       child: Text(
         'Login',
         style: TextStyle(

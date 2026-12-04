@@ -77,7 +77,7 @@ class RegisterContent extends StatelessWidget {
                       _imageBanner(),
 
                       DefaultTextFieldOutlined(
-                        text: 'Nombre',
+                        text: 'First name',
                         icon: Icons.person_outline,
                         margin: const EdgeInsets.only(
                           left: 50,
@@ -97,7 +97,7 @@ class RegisterContent extends StatelessWidget {
                       ),
 
                       DefaultTextFieldOutlined(
-                        text: 'Apellido',
+                        text: 'Last name',
                         icon: Icons.person_2_outlined,
                         margin: const EdgeInsets.only(
                           left: 50,
@@ -203,7 +203,7 @@ class RegisterContent extends StatelessWidget {
                             context.read<RegisterBloc>().add(FormReset());
                           }
                         },
-                        text: 'Crear usuario',
+                        text: 'Create account',
                         margin: const EdgeInsets.only(
                           left: 60,
                           right: 60,
@@ -246,7 +246,7 @@ class RegisterContent extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Text(
-          '¿Ya tienes cuenta? ',
+          'Already have an account? ',
           style: TextStyle(
             color: Colors.white,
             fontSize: 16,
@@ -257,10 +257,10 @@ class RegisterContent extends StatelessWidget {
 
         GestureDetector(
           onTap: () {
-            Navigator.pushNamed(context, 'login');
+            Navigator.pop(context);
           },
           child: const Text(
-            'Inicia Sesión',
+            'Log in',
             style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
@@ -284,7 +284,7 @@ class RegisterContent extends StatelessWidget {
         ),
 
         const Text(
-          'O',
+          'OR',
           style: TextStyle(
             color: Colors.white,
             fontSize: 17,
@@ -330,7 +330,7 @@ class RegisterContent extends StatelessWidget {
   Widget _textLoginRotated(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.pushNamed(context, 'login');
+        Navigator.pop(context);
       },
       child: const RotatedBox(
         quarterTurns: 1,

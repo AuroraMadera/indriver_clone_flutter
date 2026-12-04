@@ -1,22 +1,30 @@
-// se cambio para que se cumpla la condicion de que debe llevar el @ en email, 
-//que debe tener mas de 6 caracteres la contraseña 
-//que quiero que haga match cal momento de confirmar, 
-// y el telefono sean numeros, no puede poner letras
+
+// Changed to ensure that the email contains the @ symbol,
+// the password contains at least 6 characters,
+// the passwords match when confirming,
+// and the phone number contains only numbers, not letters.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:indriver_clone_flutter/src/domain/useCases/auth/AuthUseCases.dart';
+import 'package:indriver_clone_flutter/src/domain/utils/Resource.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/register/bloc/RegisterEvent.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/register/bloc/RegisterState.dart';
 import 'package:indriver_clone_flutter/src/presentation/utils/BlocFormItem.dart';
 
 class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
 
+  AuthUseCases authUseCases;
   final formKey = GlobalKey<FormState>();
 
-  RegisterBloc() : super(RegisterState()) {
+  RegisterBloc(this.authUseCases) : super(RegisterState()) {
 
     on<RegisterInitEvent>((event, emit) {
       emit(state.copyWith(formKey: formKey));
     });
+
+    on<SaveUserSession>((event, emit) async {
+    await authUseCases.saveUserSession.run(event.authResponse);
+   });
 
     on<NameChanged>((event, emit) {
       emit(
@@ -24,7 +32,7 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
           name: BlocFormItem(
             value: event.name.value,
             error: event.name.value.trim().isEmpty
-                ? 'Ingresa tu nombre'
+                ? 'Enter your first name'
                 : null,
           ),
           formKey: formKey,
@@ -38,7 +46,7 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
           lastname: BlocFormItem(
             value: event.lastname.value,
             error: event.lastname.value.trim().isEmpty
-                ? 'Ingresa tu apellido'
+                ? 'Enter your last name'
                 : null,
           ),
           formKey: formKey,
@@ -52,11 +60,11 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
           email: BlocFormItem(
             value: event.email.value,
             error: event.email.value.trim().isEmpty
-                ? 'Ingresa tu correo electrónico'
+                ? 'Enter your email address'
                 : !RegExp(
                     r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
                   ).hasMatch(event.email.value.trim())
-                    ? 'Ingresa un correo electrónico válido'
+                    ? 'Enter a valid email address'
                     : null,
           ),
           formKey: formKey,
@@ -70,9 +78,9 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
           phone: BlocFormItem(
             value: event.phone.value,
             error: event.phone.value.isEmpty
-                ? 'Ingresa tu teléfono'
+                ? 'Enter your phone number'
                 : !RegExp(r'^[0-9]+$').hasMatch(event.phone.value)
-                    ? 'El teléfono solo debe contener números'
+                    ? 'Phone number must contain only numbers'
                     : null,
           ),
           formKey: formKey,
@@ -88,19 +96,19 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
           password: BlocFormItem(
             value: password,
             error: password.isEmpty
-                ? 'Ingresa tu contraseña'
+                ? 'Enter your password'
                 : password.length < 6
-                    ? 'La contraseña debe tener mínimo 6 caracteres'
+                    ? 'Password must contain at least 6 characters'
                     : null,
           ),
           confirmPassword: BlocFormItem(
             value: state.confirmPassword.value,
             error: state.confirmPassword.value.isEmpty
-                ? 'Confirma tu contraseña'
+                ? 'Confirm your password'
                 : state.confirmPassword.value.length < 6
-                    ? 'La contraseña debe tener mínimo 6 caracteres'
+                    ? 'Password must contain at least 6 characters'
                     : state.confirmPassword.value != password
-                        ? 'Las contraseñas no coinciden'
+                        ? 'Passwords do not match'
                         : null,
           ),
           formKey: formKey,
@@ -114,11 +122,11 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
           confirmPassword: BlocFormItem(
             value: event.confirmPassword.value,
             error: event.confirmPassword.value.isEmpty
-                ? 'Confirma tu contraseña'
+                ? 'Confirm your password'
                 : event.confirmPassword.value.length < 6
-                    ? 'La contraseña debe tener mínimo 6 caracteres'
+                    ? 'Password must contain at least 6 characters'
                     : event.confirmPassword.value != state.password.value
-                        ? 'Las contraseñas no coinciden'
+                        ? 'Passwords do not match'
                         : null,
           ),
           formKey: formKey,
@@ -126,11 +134,22 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       );
     });
 
-    on<FormSubmit>((event, emit) {
+    on<FormSubmit>((event, emit) async {
       print('Name: ${state.name.value}');
       print('LastName: ${state.lastname.value}');
       print('Email: ${state.email.value}');
       print('Phone: ${state.phone.value}');
+      emit(state.copyWith(
+        response: Loading(),
+        formKey: formKey,
+      ));
+      Resource response = await authUseCases.register.run(state.toUser());
+      emit(
+        state.copyWith(  
+          response: response,
+          formKey: formKey,
+        )
+      );
     });
 
     on<FormReset>((event, emit) {

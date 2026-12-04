@@ -1,4 +1,5 @@
 
+import 'package:indriver_clone_flutter/src/domain/models/AuthResponse.dart';
 import 'package:indriver_clone_flutter/src/presentation/utils/BlocFormItem.dart';
 
 abstract class RegisterEvent {}
@@ -41,6 +42,10 @@ class ConfirmPasswordChanged extends RegisterEvent {
   ConfirmPasswordChanged({required this.confirmPassword});
 }
 
-class FormSubmit extends RegisterEvent {}
+class SaveUserSession extends RegisterInitEvent {
+  final AuthResponse authResponse;
+  SaveUserSession({required this.authResponse});
+}
 
+class FormSubmit extends RegisterEvent {}
 class FormReset extends RegisterEvent {}

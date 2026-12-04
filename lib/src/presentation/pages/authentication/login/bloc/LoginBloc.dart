@@ -1,17 +1,34 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:indriver_clone_flutter/src/domain/models/AuthResponse.dart';
+import 'package:indriver_clone_flutter/src/domain/useCases/auth/AuthUseCases.dart';
+import 'package:indriver_clone_flutter/src/domain/utils/Resource.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginEvent.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginState.dart';
 import 'package:indriver_clone_flutter/src/presentation/utils/BlocFormItem.dart';
 
-class LoginBloc extends Bloc<LoginEvent, LoginState > {
+class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
+  AuthUseCases authUseCases;
   final formKey = GlobalKey<FormState>();
 
-  LoginBloc(): super(LoginState()) {
+  LoginBloc(this.authUseCases): super(LoginState()) {
 
-   on<LoginInitEvent>((event, emit) {
+   on<LoginInitEvent>((event, emit) async {
+    AuthResponse? authResponse = await authUseCases.getUserSession.run();
+    print('Auth Response session: ${authResponse?.toJson()}');
     emit(state.copyWith(formKey: formKey));
+    if(authResponse != null){
+      emit(state.copyWith(
+        response: Success(authResponse),
+        formKey: formKey
+      ));
+    }
+   });
+
+   on<SaveUserSession>((event, emit) async {
+    await authUseCases.saveUserSession.run(event.authResponse);
    });
 
    on<EmailChanged>((event, emit) {
@@ -26,6 +43,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState > {
       );
    });
 
+   
    on<PasswordChanged>((event, emit) {
     emit(
       state.copyWith(
@@ -43,11 +61,29 @@ class LoginBloc extends Bloc<LoginEvent, LoginState > {
       );
    });
 
-   on<FormSubmit>((event, emit) {
+   on<FormSubmit>((event, emit) async {
     print('Email: ${state.email.value}');
-    print('Password: ${state.password.value}');
-   });
+    
+    emit(state.copyWith(
+       response: Loading(), 
+       formKey: formKey)
+    );
 
+    // Await waits for the operation to complete before updating the response state.
+    Resource response = await authUseCases.login.run(
+      state.email.value,
+      state.password.value
+    );
+
+    emit(
+      state.copyWith(
+        response: response,
+        formKey: formKey
+      )
+    );
+    
+   });
+    
   }
 
 }

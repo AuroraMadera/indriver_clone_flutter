@@ -1,27 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:indriver_clone_flutter/src/domain/models/AuthResponse.dart';
+import 'package:indriver_clone_flutter/src/domain/utils/Resource.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/LoginContent.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginBloc.dart';
+import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginEvent.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginState.dart';
 
 class LoginPage extends StatefulWidget {
-  const new({super.key});
+  const LoginPage({super.key});
 
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       //backgroundColor: const Color.fromARGB(255, 25, 181, 254),
-      body: BlocBuilder<LoginBloc, LoginState>(
-        builder: (context, state) {
-          return LoginContent(state);
+      body: BlocListener<LoginBloc, LoginState>(
+        listener: (context, state) {
+          final response = state.response;
+          if (response is ErrorData) {
+            Fluttertoast.showToast(msg: '${response.message}', toastLength: Toast.LENGTH_SHORT);
+            print('Error Data: ${response.message}');
+          }
+          else if (response is Success) {
+            print('Success Data: ${response.data}');
+            final authResponse = response.data as AuthResponse;
+            context.read<LoginBloc>().add(SaveUserSession(authResponse: authResponse));
+            Navigator.pushNamedAndRemoveUntil(context, 'client/home', (route) => false);
+          }
         },
+        child: BlocBuilder<LoginBloc, LoginState>(
+          builder: (context, state) {
+            final response = state.response;
+            if (response is Loading) {
+              return Stack(
+                children: [
+                  LoginContent(state),
+                  Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                  
+                ],
+              );
+            }
+            return LoginContent(state);
+          },
+        ),
       ),
     );
   }
