@@ -15,11 +15,17 @@ import 'package:indriver_clone_flutter/src/data/dataSource/local/SharefPref.dart
     as _i216;
 import 'package:indriver_clone_flutter/src/data/dataSource/remote/services/AuthService.dart'
     as _i805;
+import 'package:indriver_clone_flutter/src/data/dataSource/remote/services/UsersService.dart'
+    as _i32;
 import 'package:indriver_clone_flutter/src/di/AppModule.dart' as _i534;
 import 'package:indriver_clone_flutter/src/domain/repository/AuthRepository.dart'
     as _i554;
+import 'package:indriver_clone_flutter/src/domain/repository/UsersRepository.dart'
+    as _i377;
 import 'package:indriver_clone_flutter/src/domain/useCases/auth/AuthUseCases.dart'
     as _i231;
+import 'package:indriver_clone_flutter/src/domain/useCases/users/UserUseCases.dart'
+    as _i1043;
 import 'package:injectable/injectable.dart' as _i526;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -31,9 +37,13 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final appModule = _$AppModule();
     gh.factory<_i216.SharefPref>(() => appModule.sharefPref);
+    gh.factoryAsync<String>(() => appModule.token);
     gh.factory<_i805.AuthService>(() => appModule.authService);
+    gh.factory<_i32.UsersService>(() => appModule.usersService);
     gh.factory<_i554.AuthRepository>(() => appModule.authRepository);
+    gh.factory<_i377.UsersRepository>(() => appModule.usersRepository);
     gh.factory<_i231.AuthUseCases>(() => appModule.authUseCases);
+    gh.factory<_i1043.UserUseCases>(() => appModule.userUseCases);
     return this;
   }
 }

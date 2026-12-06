@@ -3,26 +3,30 @@ import 'package:flutter/material.dart';
 class DefaultTextField extends StatelessWidget {
 
   String text;
+  String? initialValue;
   Function(String text)? onChanged;
   IconData icon;
   EdgeInsetsGeometry? margin;
   String? Function(String?)? validator;
+  Color backgroundColor;
 
   DefaultTextField({
     required this.text, 
     required this.icon,
     required this.onChanged,
     this.margin=const EdgeInsets.only(top: 50,left: 20,right: 20),
-    this.validator
+    this.validator,
+    this.backgroundColor = Colors.white,
+    this.initialValue
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 45,
+      height: 50,
       margin: margin,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: backgroundColor,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(15),
           topRight: Radius.circular(15),
@@ -32,9 +36,18 @@ class DefaultTextField extends StatelessWidget {
         onChanged: (text){
           onChanged?.call(text);
         },
+        style: TextStyle(
+          fontSize: 13
+        ),
+        initialValue: initialValue,
         validator: validator,
         decoration: InputDecoration(
-          label: Text(text),
+          label: Text(
+            text,
+            style: TextStyle(
+            fontSize: 13
+          ),
+        ),
           border: InputBorder.none,
           prefixIcon: Container(
           margin: EdgeInsets.only(top: 10),

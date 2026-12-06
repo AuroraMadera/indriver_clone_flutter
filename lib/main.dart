@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:indriver_clone_flutter/blocProviders.dart';
 import 'package:indriver_clone_flutter/injection.dart';
-import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/ClientHomePage.dart';
+import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/home/ClientHomePage.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/LoginPage.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginBloc.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginEvent.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/register/RegisterPage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:indriver_clone_flutter/src/presentation/pages/profile/update/ProfileUpdatePage.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +37,7 @@ class MyApp extends StatelessWidget {
             'login': (BuildContext context) =>  LoginPage(),
             'register': (BuildContext context) => RegisterPage(),
             'client/home': (BuildContext context) => ClientHomePage(),
+            'profile/update': (BuildContext context) => ProfileUpdatePage(),
           },
           
         ),

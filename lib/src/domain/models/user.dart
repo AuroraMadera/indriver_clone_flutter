@@ -4,9 +4,9 @@ class User {
   int? id;
   String name;
   String lastname;
-  String email;
+  String? email;
   String phone;
-  String password;
+  String? password;
   String? image;
   dynamic? notificationToken;
   DateTime? createdAt;
@@ -17,9 +17,9 @@ class User {
       this.id,
       required this.name,
       required this.lastname,
-      required this.email,
+      this.email,
       required this.phone,
-      required this.password,
+      this.password,
       this.image,
       this.notificationToken,
       this.createdAt,
@@ -36,7 +36,7 @@ class User {
         image: json["image"],
         password: json['password'],
         notificationToken: json["notification_token"],
-        roles: List<Role>.from(json["roles"].map((x) => Role.fromJson(x))),
+        roles: json["roles"] != null ? List<Role>.from(json["roles"].map((x) => Role.fromJson(x))) : [],
     );
 
     Map<String, dynamic> toJson() => {
