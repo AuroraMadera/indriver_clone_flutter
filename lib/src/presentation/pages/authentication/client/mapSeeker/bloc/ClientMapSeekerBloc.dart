@@ -1,9 +1,6 @@
 import 'dart:async';
-import 'dart:ui';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:indriver_clone_flutter/src/domain/models/PlacemarkData.dart';
@@ -15,12 +12,17 @@ class ClientMapSeekerBloc extends Bloc<ClientMapSeekerEvent, ClientMapSeekerStat
 
   GeolocatorUseCases geolocatorUseCases;
 
-  final Completer<GoogleMapController> controller =
+  Completer<GoogleMapController> controller =
       Completer<GoogleMapController>();
 
   ClientMapSeekerBloc(this.geolocatorUseCases) : super(ClientMapSeekerState()) {
 
     on<ClientMapSeekerInitEvent>((event, emit) {
+
+      if (controller.isCompleted) {
+        controller = Completer<GoogleMapController>();
+      }
+
       emit(
         state.copyWith(
           controller: controller
@@ -78,43 +80,46 @@ class ClientMapSeekerBloc extends Bloc<ClientMapSeekerEvent, ClientMapSeekerStat
       );
     });
 
-  on<OnCameraMove>((event, emit) {
-    emit(
-      state.copyWith(
-        cameraPosition: event.cameraPosition
-      )
-    );
-  });
+    on<OnCameraMove>((event, emit) {
+      emit(
+        state.copyWith(
+          cameraPosition: event.cameraPosition
+        )
+      );
+    });
 
-  on<OnCameraIdle>((event, emit) async {
-    PlacemarkData placemarkData = await geolocatorUseCases.getPlacemarkData.run(state.cameraPosition);
-    emit(
-      state.copyWith(
-        placemarkData: placemarkData
-      )
-    );
-  });
+    on<OnCameraIdle>((event, emit) async {
+      PlacemarkData? placemarkData =
+          await geolocatorUseCases.getPlacemarkData.run(
+            state.cameraPosition
+          );
 
-  on<OnAutocompletePickUpSelected>((event, emit) {
-    emit(
-      state.copyWith(
-        pickUpLatLng: LatLng(event.lat, event.lng),
-        pickUpDescription: event.pickUpDescription
-      )
-    );
-  });
+      if (placemarkData != null) {
+        emit(
+          state.copyWith(
+            placemarkData: placemarkData
+          )
+        );
+      }
+    });
 
-  on<OnAutocompleteDestinationSelected>((event, emit) {
-    emit(
-      state.copyWith(
-        destinationLatLng: LatLng(event.lat, event.lng),
-        destinationDescription: event.destinationDescripcion
-      )
-    );
-  });
+    on<OnAutocompletePickUpSelected>((event, emit) {
+      emit(
+        state.copyWith(
+          pickUpLatLng: LatLng(event.lat, event.lng),
+          pickUpDescription: event.pickUpDescription
+        )
+      );
+    });
+
+    on<OnAutocompleteDestinationSelected>((event, emit) {
+      emit(
+        state.copyWith(
+          destinationLatLng: LatLng(event.lat, event.lng),
+          destinationDescription: event.destinationDescripcion
+        )
+      );
+    });
 
   }
-
-  
-
 }

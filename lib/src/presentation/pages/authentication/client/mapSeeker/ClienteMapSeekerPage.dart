@@ -15,17 +15,16 @@ class ClientMapSeekerPage extends StatefulWidget {
 }
 
 class _ClientMapSeekerPageState extends State<ClientMapSeekerPage> {
+
   final TextEditingController pickUpController = TextEditingController();
   final TextEditingController destinationController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      if (!mounted) return;
-      context.read<ClientMapSeekerBloc>().add(ClientMapSeekerInitEvent());
-      context.read<ClientMapSeekerBloc>().add(FindPosition());
-    });
+
+    context.read<ClientMapSeekerBloc>().add(ClientMapSeekerInitEvent());
+    context.read<ClientMapSeekerBloc>().add(FindPosition());
   }
 
   @override
@@ -38,7 +37,24 @@ class _ClientMapSeekerPageState extends State<ClientMapSeekerPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocBuilder<ClientMapSeekerBloc, ClientMapSeekerState>(
+      body: BlocConsumer<ClientMapSeekerBloc, ClientMapSeekerState>(
+        listenWhen: (previous, current) =>
+            previous.placemarkData != current.placemarkData,
+
+        listener: (context, state) {
+          if (state.placemarkData != null) {
+            pickUpController.text = state.placemarkData!.address;
+
+            context.read<ClientMapSeekerBloc>().add(
+              OnAutocompletePickUpSelected(
+                lat: state.placemarkData!.lat,
+                lng: state.placemarkData!.lng,
+                pickUpDescription: state.placemarkData!.address
+              )
+            );
+          }
+        },
+
         builder: (context, state) {
           return Stack(
             alignment: Alignment.topCenter,
@@ -47,20 +63,24 @@ class _ClientMapSeekerPageState extends State<ClientMapSeekerPage> {
                 mapType: MapType.normal,
                 initialCameraPosition: state.cameraPosition,
                 markers: Set<Marker>.of(state.markers.values),
-                onCameraMove: (CameraPosition cameraPosition){
-                  context.read<ClientMapSeekerBloc>().add(OnCameraMove(cameraPosition: cameraPosition));
-                },
-                onCameraIdle: () async {
-                  context.read<ClientMapSeekerBloc>().add(OnCameraIdle());
-                  pickUpController.text = state.placemarkData?.address ?? '';
-                  if(state.placemarkData != null){
-                    context.read<ClientMapSeekerBloc>().add(OnAutocompletePickUpSelected(
-                      lat: state.placemarkData!.lat,
-                      lng: state.placemarkData!.lng,
-                      pickUpDescription: state.placemarkData!.address
-                    ));
+
+                onMapCreated: (GoogleMapController controller) {
+                  final mapController =
+                      context.read<ClientMapSeekerBloc>().controller;
+
+                  if (!mapController.isCompleted) {
+                    mapController.complete(controller);
                   }
-                  
+                },
+
+                onCameraMove: (CameraPosition cameraPosition) {
+                  context.read<ClientMapSeekerBloc>().add(
+                    OnCameraMove(cameraPosition: cameraPosition)
+                  );
+                },
+
+                onCameraIdle: () {
+                  context.read<ClientMapSeekerBloc>().add(OnCameraIdle());
                 },
               ),
 
@@ -69,7 +89,9 @@ class _ClientMapSeekerPageState extends State<ClientMapSeekerPage> {
                 margin: EdgeInsets.only(left: 30, right: 30, top: 30),
                 child: _googlePlacesAutocomplete(),
               ),
+
               _iconMyLocation(),
+
               Container(
                 alignment: Alignment.bottomCenter,
                 child: DefaultButton(
@@ -80,6 +102,21 @@ class _ClientMapSeekerPageState extends State<ClientMapSeekerPage> {
                     bottom: 50,
                   ),
                   onPressed: () {
+
+                    if (state.pickUpLatLng == null ||
+                        state.destinationLatLng == null) {
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Select a pick up and destination'
+                          ),
+                        ),
+                      );
+
+                      return;
+                    }
+
                     Navigator.pushNamed(
                       context,
                       'client/map/booking',
@@ -109,31 +146,52 @@ class _ClientMapSeekerPageState extends State<ClientMapSeekerPage> {
             controller: pickUpController,
             hintText: 'Pick up at',
             onPlaceSelected: (prediction) {
-              if (prediction != null) {
-                context.read<ClientMapSeekerBloc>().add(ChangeMapCameraPosition(
-                  lat: double.parse(prediction.lat!),
-                  lng: double.parse(prediction.lng!),
-                ));
-                context.read<ClientMapSeekerBloc>().add(OnAutocompletePickUpSelected(
-                  lat: double.parse(prediction.lat!),
-                  lng: double.parse(prediction.lng!),
-                  pickUpDescription: prediction.description ?? ''
-                ));
+
+              final lat = double.tryParse(prediction.lat ?? '');
+              final lng = double.tryParse(prediction.lng ?? '');
+
+              if (lat != null && lng != null) {
+
+                context.read<ClientMapSeekerBloc>().add(
+                  ChangeMapCameraPosition(
+                    lat: lat,
+                    lng: lng,
+                  )
+                );
+
+                context.read<ClientMapSeekerBloc>().add(
+                  OnAutocompletePickUpSelected(
+                    lat: lat,
+                    lng: lng,
+                    pickUpDescription: prediction.description ?? ''
+                  )
+                );
               }
             }
           ),
+
           Divider(
             color: Colors.grey[200],
           ),
+
           GooglePlacesAutoComplete(
             controller: destinationController,
             hintText: 'Drop off at',
             onPlaceSelected: (prediction) {
-              context.read<ClientMapSeekerBloc>().add(OnAutocompleteDestinationSelected(
-                lat: double.parse(prediction.lat!),
-                lng: double.parse(prediction.lng!),
-                destinationDescripcion: prediction.description ?? ''
-              ));
+
+              final lat = double.tryParse(prediction.lat ?? '');
+              final lng = double.tryParse(prediction.lng ?? '');
+
+              if (lat != null && lng != null) {
+
+                context.read<ClientMapSeekerBloc>().add(
+                  OnAutocompleteDestinationSelected(
+                    lat: lat,
+                    lng: lng,
+                    destinationDescripcion: prediction.description ?? ''
+                  )
+                );
+              }
             }
           ),
         ],

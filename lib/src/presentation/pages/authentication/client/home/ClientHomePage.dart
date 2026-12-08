@@ -60,15 +60,11 @@ class _ClientHomePageState extends State<ClientHomePage> {
                   title: Text('Search map'),
                   selected: state.pageIndex == 0,
                   onTap: () {
-                    context.read<ClientHomeBloc>().add(Logout());
+                    context
+                        .read<ClientHomeBloc>()
+                        .add(ChangeDrawerPage(pageIndex: 0));
 
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MyApp(),
-                      ),
-                      (route) => false,
-                    );
+                    Navigator.pop(context);
                   },
                 ),
                 ListTile(
@@ -77,7 +73,7 @@ class _ClientHomePageState extends State<ClientHomePage> {
                   onTap: () {
                     context
                         .read<ClientHomeBloc>()
-                        .add(ChangeDrawerPage(pageIndex: 0));
+                        .add(ChangeDrawerPage(pageIndex: 1));
 
                     Navigator.pop(context);
                   },

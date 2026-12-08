@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/mapBookingInfo/bloc/ClientMapBookingInfoState.dart';
@@ -21,10 +20,8 @@ class ClientMapBookingInfoContent extends StatelessWidget {
           child: _cardBookingInfo(context)
         ),
         Container(
-          margin: EdgeInsets.only(top: 50, left:20),
-          child: DefaultIconBack(
-            
-          ),
+          margin: EdgeInsets.only(top: 50, left: 20),
+          child: DefaultIconBack(),
         )
       ],
     );
@@ -43,35 +40,35 @@ class ClientMapBookingInfoContent extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const ListTile(
-            title: Text(
+          ListTile(
+            title: const Text(
               'Pick up at',
               style: TextStyle(
                 fontSize: 15
               ),
             ),
             subtitle: Text(
-              'Street 123 Avenida 123',
-              style: TextStyle(
+              state.pickUpDescription,
+              style: const TextStyle(
                 fontSize: 13
               ),
             ),
-            leading: Icon(Icons.location_on),
+            leading: const Icon(Icons.location_on),
           ),
-          const ListTile(
-            title: Text(
+          ListTile(
+            title: const Text(
               'Drop off at',
               style: TextStyle(
                 fontSize: 15
               ),
             ),
             subtitle: Text(
-              'Street 123 Avenida 123',
-              style: TextStyle(
+              state.destinationDescription,
+              style: const TextStyle(
                 fontSize: 13
               ),
             ),
-            leading: Icon(Icons.my_location),
+            leading: const Icon(Icons.my_location),
           ),
           const ListTile(
             title: Text(
