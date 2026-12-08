@@ -4,6 +4,7 @@ import 'package:indriver_clone_flutter/main.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/home/bloc/ClientHomeBloc.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/home/bloc/ClientHomeEvent.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/home/bloc/ClientHomeState.dart';
+import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/mapSeeker/ClienteMapSeekerPage.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/profile/info/ProfileInfoPage.dart';
 
 class ClientHomePage extends StatefulWidget {
@@ -16,6 +17,7 @@ class ClientHomePage extends StatefulWidget {
 class _ClientHomePageState extends State<ClientHomePage> {
 
   List<Widget> pageList = <Widget>[
+    ClientMapSeekerPage(),
     ProfileInfoPage()
   ];
 
@@ -55,8 +57,23 @@ class _ClientHomePageState extends State<ClientHomePage> {
                   ),
                 ),
                 ListTile(
-                  title: Text('User Profile'),
+                  title: Text('Search map'),
                   selected: state.pageIndex == 0,
+                  onTap: () {
+                    context.read<ClientHomeBloc>().add(Logout());
+
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MyApp(),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                ),
+                ListTile(
+                  title: Text('User Profile'),
+                  selected: state.pageIndex == 1,
                   onTap: () {
                     context
                         .read<ClientHomeBloc>()

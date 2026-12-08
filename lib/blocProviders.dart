@@ -1,8 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:indriver_clone_flutter/injection.dart';
 import 'package:indriver_clone_flutter/src/domain/useCases/auth/AuthUseCases.dart';
+import 'package:indriver_clone_flutter/src/domain/useCases/geolocator/GeolocatorUseCases.dart';
 import 'package:indriver_clone_flutter/src/domain/useCases/users/UserUseCases.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/home/bloc/ClientHomeBloc.dart';
+import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/mapSeeker/bloc/ClientMapSeekerBloc.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginBloc.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginEvent.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/register/bloc/RegisterBloc.dart';
@@ -36,4 +38,6 @@ List<BlocProvider> blocProviders = [
     create: (context) => ProfileUpdateBloc(locator<UserUseCases>(), locator<AuthUseCases>()),
   ),
 
+  BlocProvider<ClientMapSeekerBloc>(
+    create: (context) => ClientMapSeekerBloc(locator<GeolocatorUseCases>())),
 ];

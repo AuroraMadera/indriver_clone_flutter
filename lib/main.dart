@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:indriver_clone_flutter/blocProviders.dart';
 import 'package:indriver_clone_flutter/injection.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/home/ClientHomePage.dart';
+import 'package:indriver_clone_flutter/src/presentation/pages/authentication/client/mapBookingInfo/ClientMapBookingInfoPage.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/LoginPage.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginBloc.dart';
 import 'package:indriver_clone_flutter/src/presentation/pages/authentication/login/bloc/LoginEvent.dart';
@@ -37,6 +38,7 @@ class MyApp extends StatelessWidget {
             'login': (BuildContext context) =>  LoginPage(),
             'register': (BuildContext context) => RegisterPage(),
             'client/home': (BuildContext context) => ClientHomePage(),
+            'client/map/booking': (BuildContext context) => ClientMapBookingInfoPage(),
             'profile/update': (BuildContext context) => ProfileUpdatePage(),
           },
           

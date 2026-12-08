@@ -3,15 +3,22 @@ import 'package:indriver_clone_flutter/src/data/dataSource/local/SharefPref.dart
 import 'package:indriver_clone_flutter/src/data/dataSource/remote/services/AuthService.dart';
 import 'package:indriver_clone_flutter/src/data/dataSource/remote/services/UsersService.dart';
 import 'package:indriver_clone_flutter/src/data/repository/AuthRepositoryImpl.dart';
+import 'package:indriver_clone_flutter/src/data/repository/GeolocatorRepositoryImpl.dart';
 import 'package:indriver_clone_flutter/src/domain/models/AuthResponse.dart';
 import 'package:indriver_clone_flutter/src/domain/repository/AuthRepository.dart';
+import 'package:indriver_clone_flutter/src/domain/repository/GeolocatorRepository.dart';
 import 'package:indriver_clone_flutter/src/domain/repository/UsersRepository.dart';
 import 'package:indriver_clone_flutter/src/domain/useCases/auth/AuthUseCases.dart';
+import 'package:indriver_clone_flutter/src/domain/useCases/auth/GetPlacemarkDataUseCase.dart';
 import 'package:indriver_clone_flutter/src/domain/useCases/auth/GetUserSessionUseCase.dart';
 import 'package:indriver_clone_flutter/src/domain/useCases/auth/LoginUseCase.dart';
 import 'package:indriver_clone_flutter/src/domain/useCases/auth/LogoutUseCase.dart';
 import 'package:indriver_clone_flutter/src/domain/useCases/auth/RegisterUseCase.dart';
 import 'package:indriver_clone_flutter/src/domain/useCases/auth/SaveUserSessionUserCase.dart';
+import 'package:indriver_clone_flutter/src/domain/useCases/geolocator/CreateMarkerUseCase.dart';
+import 'package:indriver_clone_flutter/src/domain/useCases/geolocator/FindPositionUseCase.dart';
+import 'package:indriver_clone_flutter/src/domain/useCases/geolocator/GeolocatorUseCases.dart';
+import 'package:indriver_clone_flutter/src/domain/useCases/geolocator/GetMarkerUseCase.dart';
 import 'package:indriver_clone_flutter/src/domain/useCases/users/UpdateUserUseCase.dart';
 import 'package:indriver_clone_flutter/src/domain/useCases/users/UserUseCases.dart';
 import 'package:injectable/injectable.dart';
@@ -51,6 +58,10 @@ abstract class AppModule {
       UsersRepositoryImpl(usersService);
 
   @injectable
+  GeolocatorRepository get geolocatorRepository =>
+      GeolocatorRepositoryImpl();
+
+  @injectable
   AuthUseCases get authUseCases => AuthUseCases(
     login: LoginUseCase(authRepository),
     register: RegisterUseCase(authRepository),
@@ -64,4 +75,11 @@ abstract class AppModule {
     update: UpdateUserUseCase(usersRepository)
   );
 
+  @injectable
+  GeolocatorUseCases get geolocatorUseCases => GeolocatorUseCases(
+    findPosition: FindPositionUseCase(geolocatorRepository),
+    createMarker: CreateMarkerUseCase(geolocatorRepository),
+    getMarker: GetMarkerUseCase(geolocatorRepository),
+    getPlacemarkData: GetPlacemarkDataUseCase(geolocatorRepository)
+  );
 }
