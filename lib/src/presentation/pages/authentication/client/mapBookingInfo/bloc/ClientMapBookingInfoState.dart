@@ -1,0 +1,54 @@
+import 'dart:async';
+
+import 'package:equatable/equatable.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:indriver_clone_flutter/src/domain/models/PlacemarkData.dart';
+
+class ClientMapBookingInfoState extends Equatable {
+
+  final Completer<GoogleMapController>? controller;
+  final Position? position;
+  final CameraPosition cameraPosition;
+  final Map<MarkerId, Marker> markers;
+  final LatLng? pickUpLatLng;
+  final LatLng? destinationLatLng;
+  final String pickUpDescription;
+  final String destinationDescription;
+
+  ClientMapBookingInfoState({
+    this.position,
+    this.controller,
+    this.cameraPosition = const CameraPosition(target: LatLng (20.9689625, -89.66963211), zoom: 14.0),
+     this.pickUpLatLng,
+    this.destinationLatLng,
+    this.pickUpDescription = '',
+    this.destinationDescription = '',
+    this.markers = const <MarkerId, Marker>{}
+  });
+
+  ClientMapBookingInfoState copyWith({
+    Position? position,
+    Completer<GoogleMapController>? controller,
+    CameraPosition? cameraPosition,
+    LatLng? pickUpLatLng,
+    LatLng? destinationLatLng,
+    String? pickUpDescription,
+    String? destinationDescription,
+    Map<MarkerId, Marker>? markers
+  }) {
+    return ClientMapBookingInfoState(
+      position: position ?? this.position,
+      markers: markers ?? this.markers,
+      controller: controller ?? this.controller,
+      cameraPosition: cameraPosition ?? this.cameraPosition,
+      pickUpLatLng: pickUpLatLng ?? this.pickUpLatLng,
+      destinationLatLng: destinationLatLng ?? this.destinationLatLng,
+      pickUpDescription: pickUpDescription ?? this.pickUpDescription,
+      destinationDescription: destinationDescription ?? this.destinationDescription
+    );
+  }
+
+  @override
+  List<Object?> get props => [position, markers, controller, cameraPosition, pickUpLatLng, destinationLatLng, pickUpDescription, destinationDescription];
+}

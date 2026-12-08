@@ -78,11 +78,9 @@ class GeolocatorRepositoryImpl implements GeolocatorRepository {
   }
 
   @override
-  Future<PlacemarkData?> getPlacemarkData(
-    CameraPosition cameraPosition
-  ) async {
-
-    double lat = cameraPosition.target.latitude;
+  Future<PlacemarkData?> getPlacemarkData(CameraPosition cameraPosition) async {
+    try{
+      double lat = cameraPosition.target.latitude;
     double lng = cameraPosition.target.longitude;
 
     List<Placemark> placemarkList =
@@ -98,10 +96,14 @@ class GeolocatorRepositoryImpl implements GeolocatorRepository {
         address: '$direction, $street, $city, $department',
         lat: lat,
         lng: lng
-      );
-      return placemarkData;
-      } 
+        );
+        return placemarkData;
+        }
+      }
+      } catch (e) {
+        print('Error: $e');
+        return null;
     }
-  return null;
+  
   }
 }

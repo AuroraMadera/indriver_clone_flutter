@@ -1,6 +1,12 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+import 'bloc/ClientMapBookingInfoBloc.dart' as bookingBloc;
+import 'bloc/ClientMapBookingInfoState.dart';
+import 'bloc/ClientMapBookingInfoEvent.dart';
+import 'ClientMapBookinginfoContent.dart' as bookingContent;
 
 class ClientMapBookingInfoPage extends StatefulWidget {
   const ClientMapBookingInfoPage({super.key});
@@ -12,6 +18,17 @@ class ClientMapBookingInfoPage extends StatefulWidget {
 
 class _ClientMapBookingInfoPageState
     extends State<ClientMapBookingInfoPage> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      context.read<bookingBloc.ClientMapBookingInfoBloc>().add(
+        ClientMapBookingInfoInitEvent()
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,12 +45,16 @@ class _ClientMapBookingInfoPageState
 
     print('pickUpLatLng: ${pickUpLatLng.toJson()}');
     print('destinationLatLng: ${destinationLatLng.toJson()}');
-    print('pickUpDestination: ${pickUpDestination}');
-    print('destinationDescription: ${destinationDescription}');
+    print('pickUpDestination: $pickUpDestination');
+    print('destinationDescription: $destinationDescription');
 
     return Scaffold(
-      body: Center(
-        child: Text('ClientMapBookingInfoPage'),
+      body: BlocBuilder<
+          bookingBloc.ClientMapBookingInfoBloc,
+          ClientMapBookingInfoState>(
+        builder: (context, state) {
+          return bookingContent.ClientMapBookingInfoContent(state);
+        },
       ),
     );
   }
